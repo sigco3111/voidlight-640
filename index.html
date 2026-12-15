@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>VOIDLIGHT DEPTHS - 640x480 web prototype</title>
+<!--
+  Local playable prototype of https://github.com/lovisdotio/voidlight-m5stack at a true 640x480 internal render.
+  Original game (c) its authors - see LICENSE in the repository. Prototype for local evaluation only.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0c14; color: #b8bccc; font: 14px/1.4 monospace;
+               display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #wrap { position: relative; }
+  canvas { image-rendering: pixelated; background: #000; max-width: 96vw; max-height: 78vh; }
+  #hud { display: flex; gap: 18px; margin-top: 8px; align-items: baseline; }
+  #fps { color: #ffd27a; }
+  #help { color: #666d85; font-size: 12px; }
+  #touch { display: none; gap: 10px; margin-top: 10px; }
+  #touch button { font: 16px monospace; padding: 10px 14px; background: #1a2030; color: #d8dce8; border: 1px solid #39415a; border-radius: 8px; }
+  @media (pointer: coarse) { #touch { display: flex; } #help { display: none; } }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="cv" width="640" height="480"></canvas></div>
+<div id="hud"><span id="fps">-- fps</span><span id="st">loading...</span></div>
+<div id="help">arrows/WASD = tilt &nbsp; SPACE/click = tap (title: 1 tap trailer, 2 autopilot, 3 play) &nbsp; SHIFT = dash &nbsp; H = heal &nbsp; M = mode</div>
+<div id="touch">
+  <button id="bTap">TAP</button><button id="bDash">DASH</button><button id="bHeal">HEAL</button><button id="bMode">MODE</button>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const fpsEl = document.getElementById('fps'), stEl = document.getElementById('st');
+const keys = {};
+let latched = 0;   // edge actions survive until the next rendered frame (a keypress can be shorter than a frame)
+addEventListener('keydown', e => { keys[e.code] = true;
+  if (e.code === 'Space' || e.code === 'Enter') latched |= 1;
+  if (e.code === 'KeyH') latched |= 2;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') latched |= 4;
+  if (e.code === 'KeyM') latched |= 8;
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); });
+addEventListener('keyup', e => keys[e.code] = false);
+
+// touch: drag on the left half of the canvas tilts; a tap anywhere taps.
+let joyId = null, joyX = 0, joyY = 0, tapPulse = 0;
+cv.addEventListener('pointerdown', e => {
+  if (e.clientX < innerWidth / 2 && joyId === null) { joyId = e.pointerId; joyX = e.clientX; joyY = e.clientY; }
+  else tapPulse = 1;
+});
+addEventListener('pointermove', e => { if (e.pointerId === joyId) { joy.dx = (e.clientX - joyX) / 60; joy.dy = (e.clientY - joyY) / 60; } });
+addEventListener('pointerup', e => { if (e.pointerId === joyId) { joyId = null; joy.dx = joy.dy = 0; } });
+const joy = { dx: 0, dy: 0 };
+let btnTap = 0, btnDash = 0, btnHeal = 0, btnMode = 0;
+const bind = (id, set) => { const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); set(1); });
+  b.addEventListener('pointerup', () => set(0)); };
+bind('bTap', v => btnTap = v); bind('bDash', v => btnDash = v); bind('bHeal', v => btnHeal = v); bind('bMode', v => btnMode = v);
+cv.addEventListener('click', () => tapPulse = 1);
+
+var Module = { onRuntimeInitialized: start };
+function start() {
+  Module._web_init();
+  const W = Module._web_width(), H = Module._web_height();
+  const img = ctx.createImageData(W, H);
+  let last = performance.now(), frames = 0, fpsT = last;
+  const step = now => {
+    let dt = (now - last) / 1000; last = now;
+    if (dt > .05) dt = .05; if (dt <= 0) dt = .001;
+    let tx = 0, ty = 0;
+    if (keys.ArrowLeft || keys.KeyA) tx -= 1;
+    if (keys.ArrowRight || keys.KeyD) tx += 1;
+    if (keys.ArrowUp || keys.KeyW) ty -= 1;
+    if (keys.ArrowDown || keys.KeyS) ty += 1;
+    tx += Math.max(-1, Math.min(1, joy.dx)); ty += Math.max(-1, Math.min(1, joy.dy));
+    tx = Math.max(-1, Math.min(1, tx)); ty = Math.max(-1, Math.min(1, ty));
+    let b = latched;
+    if (keys.Space || keys.Enter || tapPulse || btnTap) b |= 1;
+    if (keys.KeyH || btnHeal) b |= 2;
+    if (keys.ShiftLeft || keys.ShiftRight || btnDash) b |= 4;
+    if (keys.KeyM || btnMode) b |= 8;
+    tapPulse = 0; latched = 0;
+    const phase = Module._web_frame(dt, tx, ty, b);
+    const ptr = Module._web_pixels();
+    img.data.set(new Uint8Array(Module.HEAPU8.buffer, ptr, W * H * 4));
+    ctx.putImageData(img, 0, 0);
+    frames++;
+    if (now - fpsT > 500) { fpsEl.textContent = (frames * 1000 / (now - fpsT)).toFixed(1) + ' fps  (' + W + 'x' + H + ' internal)'; frames = 0; fpsT = now; }
+    stEl.textContent = phase === 3 ? 'forging deck...' : '';
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+</script>
+<script src="voidlight.js"></script>
+</body>
+</html>
