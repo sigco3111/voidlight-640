@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>VOIDLIGHT DEPTHS - 640x480 web prototype</title>
+<title>VOIDLIGHT DEPTHS - 640x480 웹 프로토타입 (한글)</title>
 <!--
   Local playable prototype of https://github.com/lovisdotio/voidlight-m5stack at a true 640x480 internal render.
   Original game (c) its authors - see LICENSE in the repository. Prototype for local evaluation only.
@@ -23,10 +23,10 @@
 </head>
 <body>
 <div id="wrap"><canvas id="cv" width="640" height="480"></canvas></div>
-<div id="hud"><span id="fps">-- fps</span><span id="st">loading...</span></div>
-<div id="help">arrows/WASD = tilt &nbsp; SPACE/click = tap (title: 1 tap trailer, 2 autopilot, 3 play) &nbsp; SHIFT = dash &nbsp; H = heal &nbsp; M = mode</div>
+<div id="hud"><span id="fps">-- fps</span><span id="st">불러오는 중...</span></div>
+<div id="help">방향키/WASD = 기울기 &nbsp; SPACE/클릭 = 탭 (타이틀: 탭 1 트레일러, 2 자동 플레이, 3 시작) &nbsp; SHIFT = 대시 &nbsp; H = 힐 &nbsp; M = 모드</div>
 <div id="touch">
-  <button id="bTap">TAP</button><button id="bDash">DASH</button><button id="bHeal">HEAL</button><button id="bMode">MODE</button>
+  <button id="bTap">탭</button><button id="bDash">대시</button><button id="bHeal">힐</button><button id="bMode">모드</button>
 </div>
 <script>
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -85,7 +85,7 @@ function start() {
     ctx.putImageData(img, 0, 0);
     frames++;
     if (now - fpsT > 500) { fpsEl.textContent = (frames * 1000 / (now - fpsT)).toFixed(1) + ' fps  (' + W + 'x' + H + ' internal)'; frames = 0; fpsT = now; }
-    stEl.textContent = phase === 3 ? 'forging deck...' : '';
+    stEl.textContent = phase === 3 ? '덱 생성 중...' : '';
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);

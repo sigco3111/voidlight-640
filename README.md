@@ -1,41 +1,64 @@
-# Voidlight Depths — 640×480 Web Prototype
+# 보이드라이트 뎁스 (Voidlight Depths) — 640×480 웹 포팅 · 한글화
 
-A true 640×480 browser render of **Voidlight Depths**, ported from the M5Stack original.
+M5Stack용 오리지널 게임 **Voidlight Depths**를 브라우저에서 실제 640×480으로 렌더링하도록 포팅하고, 게임 내 모든 텍스트를 한글화한 프로토타입입니다.
 
-- **Play it:** https://sigco3111.github.io/voidlight-640/
-- **Original game:** https://github.com/lovisdotio/voidlight-m5stack (MIT, by Lovis Odin)
+- **바로 플레이:** https://sigco3111.github.io/voidlight-640/
+- **원작:** https://github.com/lovisdotio/voidlight-m5stack (MIT, © 2026 Lovis Odin)
 
-## About this port
+## 스크린샷
 
-The original renders at 320×240 on-device. This prototype keeps the original 4:3 framing and logical coordinates, but computes scene geometry, lighting, gouraud shading and dithering per physical pixel at 640×480. Sprites, HUD and text are faithful 2× pixel art — this is not a CSS upscale.
+![타이틀](docs/screenshots/title.png)
 
-## Controls
+![덱 카드와 리프트](docs/screenshots/deck-card.png)
 
-| Input | Action |
-| --- | --- |
-| Arrows / WASD | Tilt (roll the ball; the deck leans with you) |
-| Space / click | Tap (title: 1 trailer, 2 autopilot, 3 play; double tap = play now) |
-| Shift | Dash |
-| H | Heal |
-| M | Mode |
-| Touch | Drag left half = tilt joystick, tap right half = tap/burst; on-screen TAP / DASH / HEAL / MODE buttons on touch devices |
+![플레이 HUD](docs/screenshots/play-hud.png)
 
-Idle 7 seconds and the game plays itself until you touch the controls again.
+![버스트](docs/screenshots/burst.png)
 
-## Run locally
+## 주요 특징
 
-Any static server works (WASM needs http, not `file://`):
+- **진짜 640×480 렌더링:** 원본은 320×240 기준입니다. 이 포팅은 장면 지형, 조명, 구로 셰이딩, 디더링을 물리 픽셀 단위로 계산합니다. 화면만 늘리는 CSS 업스케일이 아니며, 원본의 4:3 구도는 그대로 유지합니다. 스프라이트·HUD·텍스트는 원본 픽셀아트 감성을 살려 2배로 표시합니다.
+- **전면 한글화:** 타이틀, 힌트, 목표 안내, 덱 이름과 태그라인(20종), 검·랜턴 이름, 적 이름(15종), 트레일러 자막, 결과 화면까지 게임 내 모든 문구를 한국어로 옮겼습니다. 게임 로고("VOIDLIGHT DEPTHS")는 원작 디자인 그대로 영문을 유지했습니다.
+- **한글 비트맵 폰트 내장:** 게임의 5×7 ASCII 폰트로는 한글을 그릴 수 없어, Galmuri9(OFL)에서 이 빌드가 사용하는 음절 305자를 9×9 비트맵 글리프로 구워 엔진에 내장했습니다(`src/kfont.h`, 생성기 `ko/apply.py`).
+- **키보드 + 터치:** PC는 방향키/WASD와 스페이스, 모바일은 화면 왼쪽 드래그 조이스틱과 탭/대시/힐/모드 버튼.
+- **자동 플레이 데모:** 7초 동안 조작이 없으면 게임이 스스로 플레이를 보여주고, 다시 조작하면 즉시 제어가 돌아옵니다.
+
+## 실행 방법
+
+배포 링크(https://sigco3111.github.io/voidlight-640/)를 열면 바로 플레이됩니다.
+
+로컬에서 실행하려면 정적 서버가 필요합니다(WASM은 `file://`에서 동작하지 않습니다):
 
 ```bash
 python3 -m http.server 8080
-# open http://localhost:8080/
+# 브라우저에서 http://localhost:8080/ 접속
 ```
 
-## Known limitations
+## 조작법
 
-- No audio in this prototype.
-- Verified on desktop Chrome (keyboard) and mobile-emulated Chrome (touch) at a locked 60 fps. Physical phone performance is unverified.
+| 입력 | 동작 |
+| --- | --- |
+| 방향키 / WASD | 기울기 (공 굴리기, 덱이 함께 기울어집니다) |
+| SPACE / 클릭 | 탭 (타이틀: 탭 1 트레일러, 탭 2 자동 플레이, 탭 3 시작, 더블 탭은 바로 시작) |
+| SHIFT | 대시 |
+| H | 힐 |
+| M | 모드 전환 |
+| 터치 | 왼쪽 드래그 = 기울기 조이스틱, 오른쪽 탭 = 탭/버스트, 화면 하단 탭/대시/힐/모드 버튼 |
 
-## License
+## 기술 노트
 
-Code: MIT, same as the original — see [LICENSE](LICENSE). Original work © 2026 Lovis Odin. All credit for the game design, art and original code goes to the original author.
+- 원작 C++ 코드를 Emscripten으로 WASM 빌드 (`web/web.cpp`, 빌드 명령은 `ko/apply.py`와 동일 폴더의 소스 트리 기록 참고).
+- 텍스트 렌더러(`src/core.h`)를 UTF-8 대응으로 확장: ASCII는 원본 5×7 폰트(전진 6px), 한글 음절은 9×9 글리프(전진 10px)를 이진 탐색으로 찾아 그립니다. 타이틀 카드용 장식 렌더러는 영문 로고 전용으로 두고, 한글 카드 문구는 일반 텍스트 경로로 출력합니다.
+- 한글 글리프 생성: `ko/apply.py`가 소스의 한글 문자열을 모아 필요한 음절만 Galmuri9에서 렌더링해 `src/kfont.h`를 만듭니다. 폰트 파일 자체는 저장소에 포함하지 않습니다 (출처: https://github.com/quiple/galmuri).
+- 성능: 헤드리스 기준 프레임당 약 1.9ms(내부 500fps 이상)로 브라우저 60fps에 여유가 있습니다. 데스크톱 Chrome 키보드와 모바일 에뮬레이션 터치로 60fps를 확인했으며, 실제 휴대폰 기기 성능은 아직 검증하지 않았습니다.
+
+## 알려진 제약
+
+- 소리가 없습니다(오디오 브리지 미구현, 무음 스텁).
+- 컷인(클로즈업 연출)은 원작과 마찬가지로 비활성 상태입니다.
+- 실제 모바일 기기에서의 성능과 터치 감각은 미검증입니다.
+
+## 라이선스와 크레딧
+
+- **코드:** MIT — 원작과 동일 ([LICENSE](LICENSE)). 원작 게임 디자인, 아트, 코드의 모든 공은 원작자 **Lovis Odin**에게 있습니다.
+- **한글 폰트:** Galmuri9 — SIL Open Font License (인게임 한글 비트맵 글리프).
