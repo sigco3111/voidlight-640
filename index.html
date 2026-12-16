@@ -57,7 +57,7 @@ const bind = (id, set) => { const b = document.getElementById(id);
 bind('bTap', v => btnTap = v); bind('bDash', v => btnDash = v); bind('bHeal', v => btnHeal = v); bind('bMode', v => btnMode = v);
 cv.addEventListener('click', () => tapPulse = 1);
 
-var Module = { onRuntimeInitialized: start };
+var Module = { locateFile: p => p + '?v=20261216-ko1', onRuntimeInitialized: start };
 function start() {
   Module._web_init();
   const W = Module._web_width(), H = Module._web_height();
@@ -91,6 +91,6 @@ function start() {
   requestAnimationFrame(step);
 };
 </script>
-<script src="voidlight.js"></script>
+<script src="voidlight.js?v=20261216-ko1"></script>
 </body>
 </html>
